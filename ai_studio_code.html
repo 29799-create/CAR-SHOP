@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WORACHET Auto Service | รถคุณ...เราดูแลด้วยใจ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #090B10; color: #F1F5F9; }
+    .racing-stripe { background: linear-gradient(90deg, #E11D48 0%, #2563EB 60%, transparent 100%); }
+    @media print { header, footer, .no-print { display: none !important; } body { background: #fff; color: #000; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rose-600 selection:text-white">
+
+  <!-- Top Status & Header -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#090B10]/95 backdrop-blur-md">
+    <div class="h-1 w-full racing-stripe"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left group">
+        <!-- หากมีไฟล์โลโก้จริงของร้าน ให้แทนที่ SVG นี้ด้วย <img src="logo.png" class="h-11 w-auto" alt="WORACHET Auto Service"> -->
+        <svg class="w-11 h-11 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="64" y2="64">
+              <stop offset="0%" stop-color="#E11D48" />
+              <stop offset="55%" stop-color="#2563EB" />
+              <stop offset="100%" stop-color="#090B10" />
+            </linearGradient>
+          </defs>
+          <polygon points="32,2 60,18 60,46 32,62 4,46 4,18" fill="#0D111A" stroke="url(#g1)" stroke-width="3.5" />
+          <path d="M14 23 L22 43 L32 27 L42 43 L50 23" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M13 48 L51 48" stroke="#E11D48" stroke-width="3" stroke-linecap="round" />
+          <path d="M21 53 L43 53" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+        <div>
+          <div class="font-black tracking-wider text-white text-lg sm:text-xl leading-none">
+            WORACHET <span class="text-rose-500">AUTO</span>
+          </div>
+          <div class="text-[10px] tracking-[0.22em] text-blue-400 font-semibold uppercase mt-1">
+            Auto Service & Performance
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav id="main-nav" class="hidden md:flex items-center gap-1"></nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <span id="api-badge" class="hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border border-white/10 bg-white/5 text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> ตรวจสอบ API...
+        </span>
+        <button onclick="toggleLang()" id="lang-btn" class="rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:border-blue-500">
+          TH / EN
+        </button>
+        <button onclick="navigate('member')" id="member-btn" class="rounded-lg bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition">
+          สมาชิก / เข้าสู่ระบบ
+        </button>
+        <button onclick="navigate('admin')" id="admin-btn" class="hidden rounded-lg bg-rose-600/20 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-600 hover:text-white transition">
+          หลังบ้าน
+        </button>
+        <button onclick="logout()" id="logout-btn" class="hidden rounded-lg bg-white/5 hover:bg-white/10 px-2.5 py-2 text-xs text-slate-300">
+          ออก
+        </button>
+        <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="md:hidden rounded-lg border border-white/15 p-2 text-slate-200">
+          ☰
+        </button>
+      </div>
+    </div>
+    <!-- Mobile Nav -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-white/10 px-4 py-3 flex flex-wrap gap-2 bg-[#0D111A]"></div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10"></main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-black/70 py-8 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>© <span id="yr"></span> <strong class="text-white">WORACHET Auto Service</strong> — "รถคุณ...เราดูแลด้วยใจ"</div>
+      <div class="flex flex-wrap items-center gap-4">
+        <span>เปิดบริการทุกวัน 08.00 – 20.00 น.</span>
+        <a href="tel:0812345678" class="text-blue-400 hover:underline">โทร 081-234-5678</a>
+        <button onclick="changeApiUrl()" class="underline hover:text-white">ตั้งค่า API Server</button>
+      </div>
+    </div>
+  </footer>
+
+<script>
+// =====================================================================
+// STATE & CONFIG (เชื่อมต่อ Backend API และ PostgreSQL จริง)
+// =====================================================================
+let API_URL = localStorage.getItem('worachet_api_url') || 'http://localhost:4000';
+const REPAIR_STEPS = ['รอรับรถ', 'รับรถเข้าตรวจสอบ', 'กำลังประเมินอาการ', 'รออนุมัติราคา', 'กำลังซ่อม', 'รออะไหล่', 'ซ่อมเสร็จ', 'ส่งมอบรถแล้ว'];
+
+// ข้อมูลบริการมาตรฐานของร้าน (ใช้แสดงเบื้องต้นและจะอัปเดตจากฐานข้อมูลจริงทันทีเมื่อ Backend ออนไลน์)
+const DEFAULT_SERVICES = [
+  { id: 1, name_th: 'ซ่อมเครื่องยนต์', name_en: 'Engine Repair', category: 'เครื่องยนต์', description_th: 'ตรวจวิเคราะห์ด้วยเครื่องสแกน OBD-II ซ่อมโอเวอร์ฮอล แก้ไขปัญหาเครื่องสั่น ควันขาว น้ำมันรั่วซึม', base_price: 1500, estimated_minutes: 180, is_popular: true },
+  { id: 2, name_th: 'เปลี่ยนถ่ายน้ำมันเครื่อง', name_en: 'Engine Oil Change', category: 'บำรุงรักษา', description_th: 'เปลี่ยนถ่ายน้ำมันเครื่องสังเคราะห์แท้ พร้อมไส้กรองน้ำมันเครื่องและตรวจเช็ก 25 รายการฟรี', base_price: 890, estimated_minutes: 45, is_popular: true },
+  { id: 3, name_th: 'ตรวจเช็กระบบเบรก', name_en: 'Brake System Service', category: 'ระบบเบรก', description_th: 'ตรวจเช็กผ้าเบรก จานเบรก น้ำมันเบรก ปั๊มเบรก เจียรจานเบรกและไล่ลมระบบเบรก', base_price: 600, estimated_minutes: 60, is_popular: true },
+  { id: 4, name_th: 'เปลี่ยนยางและถ่วงล้อ', name_en: 'Tire & Wheel Balancing', category: 'ยางและล้อ', description_th: 'บริการถอด-ใส่ยาง เติมลมไนโตรเจน ถ่วงล้อระบบคอมพิวเตอร์ และตั้งศูนย์ล้อ', base_price: 500, estimated_minutes: 60, is_popular: false },
+  { id: 5, name_th: 'ตรวจเช็กช่วงล่าง', name_en: 'Suspension Inspection', category: 'ช่วงล่าง', description_th: 'ตรวจเช็กโช้คอัพ ลูกหมาก บูชปีกนก แร็คพวงมาลัย แก้ปัญหาเสียงดังและอาการรถร่อน', base_price: 700, estimated_minutes: 90, is_popular: true },
+  { id: 6, name_th: 'ตรวจเช็กแบตเตอรี่และไดชาร์จ', name_en: 'Battery & Alternator Check', category: 'ระบบไฟ', description_th: 'วัดค่า CCA แบตเตอรี่ ตรวจสอบระบบไฟชาร์จ ไดสตาร์ท และไฟรั่วในระบบ', base_price: 350, estimated_minutes: 30, is_popular: false },
+  { id: 7, name_th: 'ตรวจเช็กระยะรถยนต์', name_en: 'Periodic Maintenance', category: 'เช็กระยะ', description_th: 'บริการเช็กระยะตามคู่มือผู้ผลิต 10,000 - 100,000 กม. พร้อมบันทึกประวัติออนไลน์', base_price: 1200, estimated_minutes: 90, is_popular: true }
+];
+
+const state = {
+  page: 'home',
+  lang: 'th',
+  apiOnline: false,
+  user: null,
+  services: [...DEFAULT_SERVICES],
+  reviews: [],
+  selectedServiceId: '',
+  selectedDate: new Date().toISOString().slice(0, 10),
+  selectedTime: '',
+  slots: [],
+  memberTab: 'repairs',
+  memberVehicles: [],
+  memberRepairs: [],
+  memberBookings: [],
+  memberNotifications: [],
+  adminTab: 'overview',
+  adminDash: null,
+  adminBookings: [],
+  adminRepairs: [],
+  adminCustomers: [],
+  adminParts: [],
+  adminPromotions: [],
+  adminFinance: { invoices: [], expenses: [] },
+  adminStaff: { staff: [], mechanics: [], auditLogs: [] }
+};
+
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+function getToken() { return localStorage.getItem('worachet_token'); }
+function setToken(t) { t ? localStorage.setItem('worachet_token', t) : localStorage.removeItem('worachet_token'); }
+
+async function apiFetch(path, options = {}) {
+  const token = getToken();
+  const isForm = options.body instanceof FormData;
+  const headers = {
+    ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {})
+  };
+  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('text/csv')) {
+    if (!res.ok) throw new Error('ดาวน์โหลดรายงานไม่สำเร็จ');
+    return res.blob();
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'เกิดข้อผิดพลาด');
+  return data;
+}
+
+function changeApiUrl() {
+  const next = prompt('ระบุ URL ของ Backend API (ค่าเริ่มต้น http://localhost:4000):', API_URL);
+  if (next) {
+    API_URL = next.replace(/\/$/, '');
+    localStorage.setItem('worachet_api_url', API_URL);
+    initApp();
+  }
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'th' ? 'en' : 'th';
+  renderNav();
+  render();
+}
+
+function logout() {
+  setToken(null);
+  state.user = null;
+  navigate('home');
+}
+
+function navigate(page, serviceId = '') {
+  state.page = page;
+  if (serviceId) state.selectedServiceId = String(serviceId);
+  document.getElementById('mobile-nav').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderNav();
+  render();
+  if (page === 'booking') loadSlots();
+  if (page === 'member' && state.user) loadMemberData();
+  if (page === 'admin' && state.user) loadAdminData();
+}
+
+function renderNav() {
+  const th = state.lang === 'th';
+  const items = [
+    ['home', th ? 'หน้าแรก' : 'Home'],
+    ['services', th ? 'บริการ' : 'Services'],
+    ['booking', th ? 'จองคิว' : 'Booking'],
+    ['about', th ? 'เกี่ยวกับเรา' : 'About'],
+    ['contact', th ? 'ติดต่อเรา' : 'Contact']
+  ];
+  const html = items.map(([k, l]) =>
+    `<button onclick="navigate('${k}')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${state.page === k ? 'bg-rose-600 text-white' : 'text-slate-300 hover:bg-white/5'}">${l}</button>`
+  ).join('');
+  document.getElementById('main-nav').innerHTML = html;
+  document.getElementById('mobile-nav').innerHTML = html;
+
+  const badge = document.getElementById('api-badge');
+  badge.innerHTML = state.apiOnline
+    ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> PostgreSQL Connected`
+    : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Frontend Preview (API Offline)`;
+
+  const mBtn = document.getElementById('member-btn');
+  const aBtn = document.getElementById('admin-btn');
+  const lBtn = document.getElementById('logout-btn');
+  if (state.user) {
+    mBtn.textContent = `${th ? 'สมาชิก' : 'Member'}: ${state.user.full_name.split(' ')[0]}`;
+    lBtn.classList.remove('hidden');
+    if (['owner', 'manager', 'mechanic', 'receptionist'].includes(state.user.role)) aBtn.classList.remove('hidden');
+    else aBtn.classList.add('hidden');
+  } else {
+    mBtn.textContent = th ? 'สมาชิก / เข้าสู่ระบบ' : 'Member / Login';
+    aBtn.classList.add('hidden');
+    lBtn.classList.add('hidden');
+  }
+}
+
+// =====================================================================
+// INITIAL LOAD
+// =====================================================================
+async function initApp() {
+  try {
+    await apiFetch('/api/health');
+    state.apiOnline = true;
+    const [sv, rv] = await Promise.all([apiFetch('/api/public/services'), apiFetch('/api/public/reviews')]);
+    if (sv.services?.length) state.services = sv.services;
+    state.reviews = rv.reviews || [];
+    if (getToken()) {
+      const me = await apiFetch('/api/auth/me');
+      state.user = me.user;
+    }
+  } catch {
+    state.apiOnline = false;
+  }
+  renderNav();
+  render();
+}
+
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+// =====================================================================
+// RENDER PAGES
+// =====================================================================
+function render() {
+  const el = document.getElementById('app');
+  if (state.page === 'home') el.innerHTML = renderHome();
+  else if (state.page === 'services') el.innerHTML = renderServices();
+  else if (state.page === 'booking') el.innerHTML = renderBooking();
+  else if (state.page === 'about') el.innerHTML = renderAbout();
+  else if (state.page === 'contact') el.innerHTML = renderContact();
+  else if (state.page === 'member') el.innerHTML = renderMember();
+  else if (state.page === 'admin') el.innerHTML = renderAdmin();
+}
+
+function renderHome() {
+  const popular = state.services.filter(s => s.is_popular).slice(0, 4);
+  const th = state.lang === 'th';
+  return `
+    <div class="space-y-16">
+      <!-- Hero Banner -->
+      <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#090B10] via-[#111827] to-[#0B1120] p-7 sm:p-12 shadow-2xl">
+        <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-rose-600/20 blur-3xl"></div>
+        <div class="absolute -left-20 -bottom-20 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl"></div>
+        <div class="relative z-10 grid md:grid-cols-2 gap-10 items-center">
+          <div class="space-y-6">
+            <span class="inline-block rounded-full border border-rose-500/40 bg-rose-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-rose-400">
+              WORACHET AUTO SERVICE • RACING GARAGE
+            </span>
+            <h1 class="text-4xl sm:text-5xl font-black text-white leading-tight">
+              ${th ? 'รถคุณ...เราดูแลด้วยใจ' : 'Your Car... Cared With Heart'}
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              ศูนย์ซ่อมรถยนต์ครบวงจรมาตรฐานมืออาชีพ ตรวจวิเคราะห์ด้วยเครื่องสแกนทันสมัย อะไหล่แท้มีรับประกัน พร้อมระบบจองคิวและติดตามสถานะงานซ่อม 8 ขั้นตอนแบบเรียลไทม์
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigate('booking')" class="rounded-xl bg-rose-600 hover:bg-rose-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-600/30 transition">
+                จองคิวเข้ารับบริการทันที
+              </button>
+              <button onclick="navigate('services')" class="rounded-xl border border-blue-500/50 bg-blue-600/15 hover:bg-blue-600/25 px-6 py-3.5 text-sm font-bold text-blue-300 transition">
+                ดูบริการ & ราคาเริ่มต้น
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 text-center">
+              <div><div class="text-lg sm:text-xl font-black text-white">08:00-20:00</div><div class="text-[11px] text-slate-400">เปิดบริการทุกวัน</div></div>
+              <div><div class="text-lg sm:text-xl font-black text-rose-400">8 ขั้นตอน</div><div class="text-[11px] text-slate-400">เช็กสถานะซ่อมสด</div></div>
+              <div><div class="text-lg sm:text-xl font-black text-blue-400">100%</div><div class="text-[11px] text-slate-400">แจ้งราคาก่อนซ่อม</div></div>
+            </div>
+          </div>
+          <!-- Poster Slot -->
+          <div class="rounded-2xl border border-white/10 bg-black/50 p-5 space-y-4">
+            <!-- หากมีภาพโปสเตอร์ของร้าน ให้ใส่ <img src="poster.jpg" class="w-full rounded-xl object-cover"> -->
+            <div class="aspect-video rounded-xl bg-gradient-to-tr from-rose-950/70 via-slate-900 to-blue-950/70 border border-white/10 flex flex-col items-center justify-center text-center p-6">
+              <div class="w-14 h-14 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-rose-400 text-2xl font-black mb-3">⚙</div>
+              <div class="text-white font-black tracking-wide text-lg">WORACHET PERFORMANCE BAY</div>
+              <div class="text-xs text-slate-400 mt-1">เครื่องสแกน OBD-II • เครื่องมือช่างมาตรฐาน • ช่างเฉพาะทาง</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs text-slate-300">
+              <div class="rounded-lg bg-white/5 p-3 border border-white/5">✓ ประเมินราคาก่อนซ่อมทุกคัน</div>
+              <div class="rounded-lg bg-white/5 p-3 border border-white/5">✓ อะไหล่คุณภาพพร้อมรับประกัน</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Popular Services -->
+      <section class="space-y-6">
+        <div class="flex items-end justify-between">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">บริการยอดนิยม</h2>
+            <p class="text-slate-400 text-xs sm:text-sm">ดูแลครบทั้งเครื่องยนต์ ช่วงล่าง เบรก ยาง และเช็กระยะ</p>
+          </div>
+          <button onclick="navigate('services')" class="text-sm font-bold text-blue-400 hover:underline">ดูบริการทั้งหมด →</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${popular.map(s => `
+            <div class="rounded-2xl border border-white/10 bg-[#111520] p-5 flex flex-col justify-between hover:border-rose-500/50 transition">
+              <div>
+                <span class="text-[11px] font-bold uppercase text-blue-400">${esc(s.category)}</span>
+                <h3 class="text-lg font-bold text-white mt-1">${esc(th ? s.name_th : s.name_en)}</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">${esc(s.description_th)}</p>
+              </div>
+              <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] text-slate-400">เริ่มต้น</div>
+                  <div class="text-lg font-black text-rose-400">฿${Number(s.base_price).toLocaleString()}</div>
+                </div>
+                <button onclick="navigate('booking', '${s.id}')" class="rounded-lg bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white">จองบริการ</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Highlights -->
+      <section class="grid md:grid-cols-3 gap-6">
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <div class="text-rose-500 font-black text-xl mb-2">01 • โปร่งใส ไม่มีบวกเพิ่ม</div>
+          <p class="text-sm text-slate-400">ออกใบเสนอราคาผ่านระบบให้ลูกค้าตรวจสอบและอนุมัติก่อนลงมือซ่อมทุกครั้ง</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <div class="text-blue-400 font-black text-xl mb-2">02 • วิเคราะห์แม่นยำ</div>
+          <p class="text-sm text-slate-400">ใช้เครื่องมือวิเคราะห์รุ่นใหม่ ตรวจเจอตรงจุด ลดการเปลี่ยนอะไหล่เกินจำเป็น</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <div class="text-white font-black text-xl mb-2">03 • ติดตามสถานะออนไลน์</div>
+          <p class="text-sm text-slate-400">อัปเดตสถานะ 8 ขั้นตอน พร้อมประวัติการซ่อมและใบเสร็จออนไลน์ตลอด 24 ชม.</p>
+        </div>
+      </section>
+
+      <!-- Reviews from DB -->
+      <section class="space-y-5">
+        <h2 class="text-2xl font-black text-white">รีวิวจากลูกค้าที่เข้ารับบริการจริง</h2>
+        ${state.reviews.length === 0 ? `
+          <div class="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-slate-400">
+            ${state.apiOnline ? 'ยังไม่มีรีวิวในระบบ — ลูกค้าที่ซ่อมเสร็จแล้วสามารถให้คะแนนได้ในหน้าสมาชิก' : 'เชื่อมต่อ Backend API เพื่อแสดงรีวิวจริงจากฐานข้อมูล PostgreSQL'}
+          </div>
+        ` : `
+          <div class="grid md:grid-cols-3 gap-5">
+            ${state.reviews.map(rv => `
+              <div class="rounded-2xl border border-white/10 bg-[#111520] p-5 space-y-2">
+                <div class="text-amber-400 text-sm">${'★'.repeat(rv.rating)}</div>
+                <p class="text-sm text-slate-200">"${esc(rv.comment)}"</p>
+                <div class="text-xs text-slate-400">${esc(rv.customer_name)} • ${esc(rv.brand)} ${esc(rv.model)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </section>
+
+      <!-- Quick Contact -->
+      <section class="rounded-3xl border border-blue-500/30 bg-gradient-to-r from-blue-950/40 via-[#111520] to-rose-950/40 p-7 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <h3 class="text-2xl font-black text-white">ต้องการคำปรึกษาเรื่องรถ หรือนัดตรวจเช็กด่วน?</h3>
+          <p class="text-sm text-slate-300 mt-1">เปิดบริการทุกวัน 08.00 – 20.00 น. • โทร 081-234-5678</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://line.me/ti/p/~@worachetauto" target="_blank" class="rounded-xl bg-[#06C755] hover:bg-[#05b34c] px-5 py-3 text-sm font-bold text-white">แชทผ่าน LINE</a>
+          <button onclick="navigate('contact')" class="rounded-xl border border-white/20 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">ดูแผนที่ร้าน</button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderServices() {
+  return `
+    <div class="space-y-8">
+      <div>
+        <h1 class="text-3xl font-black text-white">บริการทั้งหมดของ WORACHET Auto Service</h1>
+        <p class="text-slate-400 text-sm mt-1">ครบทุกงานซ่อมบำรุง พร้อมราคาเริ่มต้นและระยะเวลาประมาณการ</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${state.services.map(s => `
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="rounded-md bg-blue-600/20 px-2.5 py-1 text-xs font-bold text-blue-400">${esc(s.category)}</span>
+                <span class="text-xs text-slate-400">~${s.estimated_minutes} นาที</span>
+              </div>
+              <h2 class="text-xl font-bold text-white">${esc(s.name_th)}</h2>
+              <p class="text-sm text-slate-300 leading-relaxed">${esc(s.description_th)}</p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400">ราคาเริ่มต้น</div>
+                <div class="text-2xl font-black text-rose-500">฿${Number(s.base_price).toLocaleString()}</div>
+              </div>
+              <button onclick="navigate('booking', '${s.id}')" class="rounded-xl bg-rose-600 hover:bg-rose-500 px-5 py-2.5 text-sm font-bold text-white">จองบริการนี้</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderBooking() {
+  const defaultSlots = ['08:00', '09:30', '11:00', '13:00', '14:30', '16:00', '17:30', '18:30'].map(t => ({ time: t, available: true }));
+  const slots = state.slots.length ? state.slots : defaultSlots;
+  return `
+    <div class="grid lg:grid-cols-3 gap-8">
+      <form onsubmit="submitBooking(event)" class="lg:col-span-2 rounded-2xl border border-white/10 bg-[#111520] p-6 sm:p-8 space-y-5">
+        <h1 class="text-2xl font-black text-white">จองคิวเข้ารับบริการ</h1>
+        ${!state.apiOnline ? `<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">หมายเหตุ: ขณะนี้ยังไม่ได้เชื่อมต่อ Backend API (${esc(API_URL)}) เมื่อกดส่งฟอร์มระบบจะพยายามติดต่อไปยัง API จริง</div>` : ''}
+        <div id="bk-msg"></div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">ประเภทบริการ *</label>
+            <select id="bk-service" required class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white">
+              <option value="">-- เลือกบริการ --</option>
+              ${state.services.map(s => `<option value="${s.id}" ${String(state.selectedServiceId) === String(s.id) ? 'selected' : ''}>${esc(s.name_th)} (เริ่มต้น ฿${Number(s.base_price).toLocaleString()})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">วันที่ต้องการ *</label>
+            <input id="bk-date" type="date" required min="${new Date().toISOString().slice(0,10)}" value="${state.selectedDate}" onchange="state.selectedDate=this.value; state.selectedTime=''; loadSlots();" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-2">เลือกเวลาที่ว่าง * (ป้องกันการจองซ้ำอัตโนมัติ)</label>
+          <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            ${slots.map(s => `
+              <button type="button" ${!s.available ? 'disabled' : ''} onclick="state.selectedTime='${s.time}'; render();"
+                class="rounded-lg py-2 text-xs font-bold border ${!s.available ? 'bg-white/5 border-white/5 text-slate-600 line-through cursor-not-allowed' : state.selectedTime === s.time ? 'bg-rose-600 border-rose-500 text-white' : 'bg-black/40 border-white/15 text-slate-200 hover:border-blue-500'}">
+                ${s.time}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${!state.user ? `
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input id="bk-name" required placeholder="ชื่อ-นามสกุล *" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+            <input id="bk-phone" required placeholder="เบอร์โทรศัพท์ *" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+            <input id="bk-email" type="email" placeholder="อีเมล (ถ้ามี)" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          </div>
+        ` : `<div class="text-xs text-blue-400">จองในนามสมาชิก: <strong>${esc(state.user.full_name)}</strong> (${esc(state.user.phone)})</div>`}
+
+        <div class="grid sm:grid-cols-4 gap-3">
+          <input id="bk-brand" required placeholder="ยี่ห้อรถ *" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <input id="bk-model" required placeholder="รุ่นรถ *" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <input id="bk-plate" required placeholder="ทะเบียนรถ *" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <input id="bk-year" type="number" placeholder="ปีรถ" class="rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+        </div>
+
+        <textarea id="bk-note" rows="3" placeholder="ระบุอาการหรือปัญหาที่พบ..." class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white"></textarea>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">แนบรูปภาพรถหรืออาการที่พบ (ถ้ามี)</label>
+          <input id="bk-img" type="file" accept="image/*" class="text-xs text-slate-300" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-rose-600 hover:bg-rose-500 py-3.5 font-bold text-white">ยืนยันการจองคิว</button>
+      </form>
+
+      <!-- Lookup / Cancel / Reschedule -->
+      <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-4 h-fit">
+        <h2 class="text-lg font-bold text-white">ตรวจสอบ / ยกเลิก / เลื่อนนัด</h2>
+        <form onsubmit="lookupBooking(event)" class="space-y-3">
+          <input id="lk-code" required placeholder="รหัสจอง (เช่น BK-123456)" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <input id="lk-phone" required placeholder="เบอร์โทรศัพท์ที่ใช้จอง" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <button class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 text-sm font-bold text-white">ค้นหาการจอง</button>
+        </form>
+        <div id="lk-result" class="text-xs text-slate-300"></div>
+      </div>
+    </div>
+  `;
+}
+
+async function loadSlots() {
+  try {
+    const d = await apiFetch(`/api/public/slots?date=${state.selectedDate}`);
+    state.slots = d.slots;
+    if (state.page === 'booking') render();
+  } catch {}
+}
+
+async function submitBooking(e) {
+  e.preventDefault();
+  const msg = document.getElementById('bk-msg');
+  if (!state.selectedTime) {
+    msg.innerHTML = `<div class="rounded-xl bg-rose-500/20 border border-rose-500/40 p-3 text-xs text-rose-300">กรุณาเลือกช่วงเวลาที่ต้องการ</div>`;
+    return;
+  }
+  try {
+    const fd = new FormData();
+    fd.append('serviceId', document.getElementById('bk-service').value);
+    fd.append('scheduledDate', document.getElementById('bk-date').value);
+    fd.append('scheduledTime', state.selectedTime);
+    if (!state.user) {
+      fd.append('fullName', document.getElementById('bk-name').value);
+      fd.append('phone', document.getElementById('bk-phone').value);
+      fd.append('email', document.getElementById('bk-email').value);
+    }
+    fd.append('brand', document.getElementById('bk-brand').value);
+    fd.append('model', document.getElementById('bk-model').value);
+    fd.append('licensePlate', document.getElementById('bk-plate').value);
+    fd.append('year', document.getElementById('bk-year').value);
+    fd.append('symptomNote', document.getElementById('bk-note').value);
+    const file = document.getElementById('bk-img').files[0];
+    if (file) fd.append('image', file);
+
+    const d = await apiFetch('/api/public/bookings', { method: 'POST', body: fd });
+    msg.innerHTML = `<div class="rounded-xl bg-emerald-500/20 border border-emerald-500/40 p-4 text-sm text-emerald-200">จองคิวสำเร็จ! รหัสจองของคุณคือ <strong class="text-white">${esc(d.booking.booking_code)}</strong></div>`;
+    loadSlots();
+  } catch (err) {
+    msg.innerHTML = `<div class="rounded-xl bg-rose-500/20 border border-rose-500/40 p-3 text-xs text-rose-300">${esc(err.message)}</div>`;
+  }
+}
+
+async function lookupBooking(e) {
+  e.preventDefault();
+  const code = document.getElementById('lk-code').value;
+  const phone = document.getElementById('lk-phone').value;
+  const box = document.getElementById('lk-result');
+  try {
+    const d = await apiFetch(`/api/public/bookings/lookup?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`);
+    const b = d.booking;
+    box.innerHTML = `
+      <div class="rounded-xl bg-black/40 border border-white/10 p-4 space-y-2">
+        <div class="font-bold text-white">${esc(b.booking_code)} • ${esc(b.service_name)}</div>
+        <div>รถ: ${esc(b.brand)} ${esc(b.model)} (${esc(b.license_plate)})</div>
+        <div>วันนัด: ${esc(b.scheduled_date?.slice(0,10))} ${esc(b.scheduled_time?.slice(0,5))}</div>
+        <div>สถานะ: <strong class="text-blue-400">${esc(b.status)}</strong></div>
+        ${b.repair_status ? `<div>งานซ่อม: <strong class="text-rose-400">${esc(b.repair_status)}</strong></div>` : ''}
+        ${!['cancelled','completed','rejected'].includes(b.status) ? `
+          <div class="pt-2 border-t border-white/10 space-y-2">
+            <div class="grid grid-cols-2 gap-1">
+              <input id="rs-date" type="date" class="rounded bg-black border border-white/15 px-2 py-1 text-white" />
+              <input id="rs-time" type="time" value="09:30" class="rounded bg-black border border-white/15 px-2 py-1 text-white" />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="manageBooking('${esc(b.booking_code)}','${esc(phone)}','reschedule')" class="flex-1 rounded bg-blue-600 py-1.5 font-bold text-white">เลื่อนนัด</button>
+              <button type="button" onclick="manageBooking('${esc(b.booking_code)}','${esc(phone)}','cancel')" class="flex-1 rounded bg-rose-600 py-1.5 font-bold text-white">ยกเลิกนัด</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>`;
+  } catch (err) {
+    box.innerHTML = `<span class="text-rose-400">${esc(err.message)}</span>`;
+  }
+}
+
+async function manageBooking(code, phone, action) {
+  try {
+    const newDate = document.getElementById('rs-date')?.value;
+    const newTime = document.getElementById('rs-time')?.value;
+    await apiFetch(`/api/public/bookings/${code}/manage`, {
+      method: 'PATCH', body: JSON.stringify({ phone, action, newDate, newTime })
+    });
+    alert('ดำเนินการเรียบร้อยแล้ว');
+    document.getElementById('lk-code').value = code;
+    document.getElementById('lk-phone').value = phone;
+    lookupBooking(new Event('submit'));
+  } catch (err) { alert(err.message); }
+}
+
+function renderAbout() {
+  return `
+    <div class="rounded-3xl border border-white/10 bg-[#111520] p-8 sm:p-12 space-y-8">
+      <div class="space-y-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-rose-500">ABOUT WORACHET AUTO SERVICE</span>
+        <h1 class="text-3xl font-black text-white">เกี่ยวกับเรา — อู่ซ่อมรถยนต์มาตรฐานมืออาชีพ</h1>
+        <p class="text-slate-300 leading-relaxed text-sm sm:text-base">
+          WORACHET Auto Service มุ่งมั่นดูแลรถยนต์ของลูกค้าทุกคันเหมือนรถของเราเอง ด้วยคำขวัญ <strong class="text-white">"รถคุณ...เราดูแลด้วยใจ"</strong> ผสานเทคโนโลยีการตรวจเช็กที่ทันสมัยและทีมช่างประสบการณ์สูง
+        </p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="rounded-2xl bg-black/40 border border-white/10 p-6"><h3 class="font-bold text-blue-400 text-lg mb-2">วิสัยทัศน์</h3><p class="text-sm text-slate-300">ยกระดับอู่ซ่อมรถให้โปร่งใส ตรวจสอบได้ทุกขั้นตอน และดูแลลูกค้าอย่างต่อเนื่อง</p></div>
+        <div class="rounded-2xl bg-black/40 border border-white/10 p-6"><h3 class="font-bold text-rose-400 text-lg mb-2">ความเชี่ยวชาญ</h3><p class="text-sm text-slate-300">ทีมช่างเฉพาะทางเครื่องยนต์ ช่วงล่าง เบรก แบตเตอรี่ และระบบวิเคราะห์ปัญหา OBD-II</p></div>
+        <div class="rounded-2xl bg-black/40 border border-white/10 p-6"><h3 class="font-bold text-white text-lg mb-2">มาตรฐานบริการ</h3><p class="text-sm text-slate-300">ประเมินราคาก่อนซ่อม ใช้อะไหล่แท้มีรับประกัน และบันทึกประวัติการซ่อมออนไลน์ทุกคัน</p></div>
+      </div>
+    </div>`;
+}
+
+function renderContact() {
+  return `
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="rounded-3xl border border-white/10 bg-[#111520] p-8 space-y-6">
+        <h1 class="text-3xl font-black text-white">ติดต่อ WORACHET Auto Service</h1>
+        <div class="space-y-4 text-sm text-slate-300">
+          <div><strong class="text-white block">ที่อยู่ร้าน:</strong> อู่ WORACHET Auto Service (ระบุที่อยู่จริงของร้านที่นี่)</div>
+          <div><strong class="text-white block">เบอร์โทรศัพท์:</strong> <a href="tel:0812345678" class="text-blue-400 hover:underline">081-234-5678</a></div>
+          <div><strong class="text-white block">เวลาเปิดให้บริการ:</strong> ทุกวัน 08.00 – 20.00 น.</div>
+        </div>
+        <a href="https://line.me/ti/p/~@worachetauto" target="_blank" class="block text-center rounded-xl bg-[#06C755] hover:bg-[#05b34c] py-3.5 font-bold text-white">ติดต่อผ่าน LINE Official</a>
+      </div>
+      <div class="rounded-3xl border border-white/10 overflow-hidden bg-black min-h-[320px]">
+        <iframe title="Map" class="w-full h-full min-h-[320px] border-0" loading="lazy" src="https://maps.google.com/maps?q=Bangkok%20Thailand&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+      </div>
+    </div>`;
+}
+
+// =====================================================================
+// MEMBER PORTAL
+// =====================================================================
+function renderMember() {
+  if (!state.user) {
+    return `
+      <div class="max-w-md mx-auto rounded-3xl border border-white/10 bg-[#111520] p-8 space-y-6">
+        <h1 class="text-xl font-black text-white text-center">ระบบสมาชิก WORACHET Auto Service</h1>
+        <div id="auth-err"></div>
+        <form onsubmit="handleLogin(event)" class="space-y-3">
+          <div class="text-xs font-bold text-rose-400 uppercase">เข้าสู่ระบบ</div>
+          <input id="lg-id" required placeholder="อีเมล หรือ เบอร์โทรศัพท์" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <input id="lg-pw" required type="password" placeholder="รหัสผ่าน" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2.5 text-sm text-white" />
+          <button class="w-full rounded-xl bg-rose-600 hover:bg-rose-500 py-2.5 font-bold text-white text-sm">เข้าสู่ระบบ</button>
+        </form>
+        <hr class="border-white/10" />
+        <form onsubmit="handleRegister(event)" class="space-y-3">
+          <div class="text-xs font-bold text-blue-400 uppercase">สมัครสมาชิกใหม่</div>
+          <input id="rg-name" required placeholder="ชื่อ-นามสกุล *" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white" />
+          <input id="rg-phone" required placeholder="เบอร์โทรศัพท์ *" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white" />
+          <input id="rg-email" required type="email" placeholder="อีเมล *" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white" />
+          <input id="rg-pw" required minLength="8" type="password" placeholder="รหัสผ่าน (8+ ตัวอักษร) *" class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-sm text-white" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="rg-brand" placeholder="ยี่ห้อรถ" class="rounded-lg bg-black/50 border border-white/15 px-2 py-2 text-xs text-white" />
+            <input id="rg-model" placeholder="รุ่นรถ" class="rounded-lg bg-black/50 border border-white/15 px-2 py-2 text-xs text-white" />
+            <input id="rg-plate" placeholder="ทะเบียน" class="rounded-lg bg-black/50 border border-white/15 px-2 py-2 text-xs text-white" />
+          </div>
+          <button class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 font-bold text-white text-sm">สมัครสมาชิก</button>
+        </form>
+      </div>`;
+  }
+
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-wrap justify-between items-center gap-3 rounded-2xl border border-white/10 bg-[#111520] p-5">
+        <div>
+          <h1 class="text-xl font-black text-white">สวัสดีคุณ ${esc(state.user.full_name)}</h1>
+          <p class="text-xs text-slate-400">จัดการข้อมูลรถ ติดตามงานซ่อม ใบแจ้งค่าบริการ และแจ้งเตือน</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <button onclick="state.memberTab='repairs'; render();" class="px-3 py-2 rounded-xl ${state.memberTab==='repairs'?'bg-rose-600 text-white':'bg-white/5 text-slate-300'}">งานซ่อม & ใบเสร็จ</button>
+          <button onclick="state.memberTab='vehicles'; render();" class="px-3 py-2 rounded-xl ${state.memberTab==='vehicles'?'bg-rose-600 text-white':'bg-white/5 text-slate-300'}">รถของฉัน (${state.memberVehicles.length})</button>
+          <button onclick="state.memberTab='noti'; render();" class="px-3 py-2 rounded-xl ${state.memberTab==='noti'?'bg-rose-600 text-white':'bg-white/5 text-slate-300'}">แจ้งเตือน (${state.memberNotifications.filter(n=>!n.is_read).length})</button>
+          <button onclick="navigate('booking')" class="px-3 py-2 rounded-xl bg-blue-600 text-white">+ จองคิว</button>
+        </div>
+      </div>
+
+      ${state.memberTab === 'repairs' ? `
+        <div class="space-y-4">
+          ${state.memberRepairs.length === 0 ? `<div class="rounded-2xl border border-white/10 bg-[#111520] p-8 text-center text-sm text-slate-400">ยังไม่มีประวัติงานซ่อม</div>` : state.memberRepairs.map(ro => {
+            const idx = REPAIR_STEPS.indexOf(ro.status);
+            return `
+              <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-4">
+                <div class="flex justify-between">
+                  <div><span class="text-xs font-bold text-blue-400">${esc(ro.order_code)}</span><h3 class="font-bold text-white text-lg">${esc(ro.brand)} ${esc(ro.model)} (${esc(ro.license_plate)})</h3></div>
+                  <div class="text-right"><span class="rounded-full bg-rose-600/20 px-3 py-1 text-xs font-bold text-rose-400">${esc(ro.status)}</span><div class="font-black text-white mt-1">฿${Number(ro.invoice_total || ro.grand_total).toLocaleString()}</div></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+                  ${REPAIR_STEPS.map((st, i) => `<div class="rounded-lg p-2 text-[11px] font-bold text-center border ${i<=idx?'bg-blue-600/25 border-blue-500 text-blue-200':'bg-black/40 border-white/10 text-slate-500'}">${i+1}. ${st}</div>`).join('')}
+                </div>
+                ${['ซ่อมเสร็จ','ส่งมอบรถแล้ว'].includes(ro.status) && !ro.review_id ? `
+                  <div class="flex gap-2 pt-2">
+                    <input id="rv-${ro.id}" placeholder="เขียนรีวิวความพึงพอใจ..." class="flex-1 rounded-lg bg-black border border-white/15 px-3 py-1.5 text-xs text-white" />
+                    <button onclick="sendReview('${ro.id}')" class="rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-bold text-white">ส่งรีวิว 5★</button>
+                  </div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>` : ''}
+
+      ${state.memberTab === 'vehicles' ? `
+        <div class="grid md:grid-cols-2 gap-6">
+          <form onsubmit="addVehicle(event)" class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-3 h-fit">
+            <h3 class="font-bold text-white">เพิ่มรถยนต์ของฉัน</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <input id="v-brand" required placeholder="ยี่ห้อ *" class="rounded-lg bg-black border border-white/15 px-3 py-2 text-white" />
+              <input id="v-model" required placeholder="รุ่น *" class="rounded-lg bg-black border border-white/15 px-3 py-2 text-white" />
+              <input id="v-plate" required placeholder="ทะเบียนรถ *" class="rounded-lg bg-black border border-white/15 px-3 py-2 text-white" />
+              <input id="v-year" type="number" placeholder="ปีรถ" class="rounded-lg bg-black border border-white/15 px-3 py-2 text-white" />
+            </div>
+            <button class="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white">บันทึกข้อมูลรถ</button>
+          </form>
+          <div class="space-y-3">
+            ${state.memberVehicles.map(v => `
+              <div class="rounded-2xl border border-white/10 bg-[#111520] p-4 flex justify-between items-center">
+                <div><div class="font-bold text-white">${esc(v.brand)} ${esc(v.model)}</div><div class="text-xs text-blue-400">${esc(v.license_plate)}</div></div>
+                <button onclick="deleteVehicle('${v.id}')" class="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-400">ลบ</button>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+
+      ${state.memberTab === 'noti' ? `
+        <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-3">
+          ${state.memberNotifications.length === 0 ? '<p class="text-sm text-slate-400">ยังไม่มีการแจ้งเตือน</p>' : state.memberNotifications.map(n => `
+            <div class="rounded-xl p-3 border ${n.is_read?'bg-black/30 border-white/5 text-slate-400':'bg-blue-950/30 border-blue-500/40 text-white'} text-xs">
+              <strong>${esc(n.title)}</strong><div>${esc(n.message)}</div>
+            </div>`).join('')}
+        </div>` : ''}
+    </div>`;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  try {
+    const d = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ identifier: document.getElementById('lg-id').value, password: document.getElementById('lg-pw').value }) });
+    setToken(d.token); state.user = d.user; renderNav(); await loadMemberData(); render();
+  } catch (err) { document.getElementById('auth-err').innerHTML = `<div class="rounded-lg bg-rose-500/20 p-2.5 text-xs text-rose-300">${esc(err.message)}</div>`; }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  try {
+    const plate = document.getElementById('rg-plate').value;
+    const d = await apiFetch('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        fullName: document.getElementById('rg-name').value, phone: document.getElementById('rg-phone').value,
+        email: document.getElementById('rg-email').value, password: document.getElementById('rg-pw').value,
+        vehicle: plate ? { brand: document.getElementById('rg-brand').value, model: document.getElementById('rg-model').value, licensePlate: plate } : null
+      })
+    });
+    setToken(d.token); state.user = d.user; renderNav(); await loadMemberData(); render();
+  } catch (err) { document.getElementById('auth-err').innerHTML = `<div class="rounded-lg bg-rose-500/20 p-2.5 text-xs text-rose-300">${esc(err.message)}</div>`; }
+}
+
+async function loadMemberData() {
+  try {
+    const [v, r, n] = await Promise.all([apiFetch('/api/member/vehicles'), apiFetch('/api/member/repairs'), apiFetch('/api/member/notifications')]);
+    state.memberVehicles = v.vehicles; state.memberRepairs = r.repairs; state.memberNotifications = n.notifications;
+    render();
+  } catch {}
+}
+
+async function addVehicle(e) {
+  e.preventDefault();
+  await apiFetch('/api/member/vehicles', { method: 'POST', body: JSON.stringify({ brand: document.getElementById('v-brand').value, model: document.getElementById('v-model').value, licensePlate: document.getElementById('v-plate').value, year: document.getElementById('v-year').value }) });
+  loadMemberData();
+}
+async function deleteVehicle(id) { await apiFetch(`/api/member/vehicles/${id}`, { method: 'DELETE' }); loadMemberData(); }
+async function sendReview(id) {
+  const comment = document.getElementById(`rv-${id}`).value || 'บริการประทับใจมาก';
+  await apiFetch('/api/member/reviews', { method: 'POST', body: JSON.stringify({ repairOrderId: id, rating: 5, comment }) });
+  loadMemberData();
+}
+
+// =====================================================================
+// ADMIN DASHBOARD
+// =====================================================================
+async function loadAdminData() {
+  try {
+    const [d, b, r, c] = await Promise.all([apiFetch('/api/admin/dashboard'), apiFetch('/api/admin/bookings'), apiFetch('/api/admin/repairs'), apiFetch('/api/admin/customers')]);
+    state.adminDash = d; state.adminBookings = b.bookings; state.adminRepairs = r.repairs; state.adminCustomers = c.customers;
+    render();
+  } catch {}
+}
+
+function renderAdmin() {
+  if (!state.user || !['owner','manager','mechanic','receptionist'].includes(state.user.role)) {
+    return `<div class="rounded-2xl border border-rose-500/30 bg-[#111520] p-8 text-center text-rose-400">เฉพาะเจ้าของร้านและพนักงานเท่านั้น</div>`;
+  }
+  const d = state.adminDash;
+  return `
+    <div class="space-y-6">
+      <div class="flex flex-wrap justify-between items-center gap-3 rounded-2xl border border-rose-500/30 bg-[#111520] p-5">
+        <div><span class="text-xs text-rose-400 font-bold uppercase">ADMIN • ${esc(state.user.role)}</span><h1 class="text-2xl font-black text-white">ระบบจัดการหลังบ้าน WORACHET</h1></div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          ${[['overview','ภาพรวม'],['bookings','การจอง'],['repairs','งานซ่อม 8 ขั้นตอน'],['customers','ลูกค้า']].map(([k,l]) =>
+            `<button onclick="state.adminTab='${k}'; render();" class="px-3 py-2 rounded-xl ${state.adminTab===k?'bg-rose-600 text-white':'bg-white/5 text-slate-300'}">${l}</button>`
+          )}
+          <button onclick="downloadCsv()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white">Export Excel</button>
+          <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-blue-600 text-white">พิมพ์ PDF</button>
+        </div>
+      </div>
+
+      ${state.adminTab === 'overview' && d ? `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">ลูกค้าทั้งหมด</div><div class="text-3xl font-black text-white mt-1">${d.kpis.totalCustomers}</div></div>
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">จองวันนี้</div><div class="text-3xl font-black text-blue-400 mt-1">${d.kpis.todayBookings}</div></div>
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">กำลังซ่อม</div><div class="text-3xl font-black text-rose-400 mt-1">${d.kpis.inRepair}</div></div>
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">ซ่อมเสร็จแล้ว</div><div class="text-3xl font-black text-emerald-400 mt-1">${d.kpis.completedRepairs}</div></div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">รายได้วันนี้</div><div class="text-2xl font-black text-emerald-400">฿${Number(d.kpis.daily_revenue).toLocaleString()}</div></div>
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">รายได้เดือนนี้</div><div class="text-2xl font-black text-blue-400">฿${Number(d.kpis.monthly_revenue).toLocaleString()}</div></div>
+          <div class="rounded-2xl border border-white/10 bg-[#111520] p-5"><div class="text-xs text-slate-400">รายได้ปีนี้</div><div class="text-2xl font-black text-white">฿${Number(d.kpis.yearly_revenue).toLocaleString()}</div></div>
+        </div>` : ''}
+
+      ${state.adminTab === 'bookings' ? `
+        <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-3 overflow-x-auto">
+          ${state.adminBookings.map(b => `
+            <div class="flex flex-wrap justify-between items-center border-b border-white/10 pb-3 text-xs gap-2">
+              <div><strong class="text-white">${esc(b.booking_code)}</strong> • ${esc(b.full_name)} (${esc(b.brand)} ${esc(b.license_plate)}) • ${esc(b.scheduled_date?.slice(0,10))} ${esc(b.scheduled_time?.slice(0,5))} • <span class="text-blue-400">${esc(b.status)}</span></div>
+              <div class="flex gap-2">
+                <button onclick="adminBk('${b.id}','confirmed')" class="rounded bg-emerald-600 px-2.5 py-1 text-white font-bold">อนุมัติ</button>
+                <button onclick="adminBk('${b.id}','rejected')" class="rounded bg-rose-600 px-2.5 py-1 text-white font-bold">ปฏิเสธ</button>
+                <button onclick="openRepair('${b.id}','${b.customer_id}','${b.vehicle_id}')" class="rounded bg-blue-600 px-2.5 py-1 text-white font-bold">เปิดใบงานซ่อม</button>
+              </div>
+            </div>`).join('')}
+        </div>` : ''}
+
+      ${state.adminTab === 'repairs' ? `
+        <div class="space-y-3">
+          ${state.adminRepairs.map(ro => `
+            <div class="rounded-2xl border border-white/10 bg-[#111520] p-5 flex flex-wrap justify-between items-center gap-3 text-xs">
+              <div><strong class="text-white text-sm">${esc(ro.order_code)}</strong> • ${esc(ro.brand)} ${esc(ro.model)} (${esc(ro.license_plate)}) — ${esc(ro.full_name)}</div>
+              <select onchange="updateRepairStatus('${ro.id}', this.value)" class="rounded-lg bg-black border border-rose-500/40 px-3 py-2 text-white font-bold">
+                ${REPAIR_STATUSES.map(st => `<option value="${st}" ${ro.status===st?'selected':''}>${st}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+        </div>` : ''}
+
+      ${state.adminTab === 'customers' ? `
+        <div class="rounded-2xl border border-white/10 bg-[#111520] p-6 space-y-2 text-xs">
+          ${state.adminCustomers.map(c => `<div class="border-b border-white/5 pb-2 flex justify-between"><span class="text-white font-bold">${esc(c.full_name)} (${esc(c.phone)})</span><span class="text-blue-400">ซ่อมแล้ว ${c.repair_count} ครั้ง</span></div>`).join('')}
+        </div>` : ''}
+    </div>`;
+}
+
+async function adminBk(id, status) { await apiFetch(`/api/admin/bookings/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }); loadAdminData(); }
+async function openRepair(bookingId, customerId, vehicleId) { await apiFetch('/api/admin/repairs', { method: 'POST', body: JSON.stringify({ bookingId, customerId, vehicleId }) }); state.adminTab = 'repairs'; loadAdminData(); }
+async function updateRepairStatus(id, status) { await apiFetch(`/api/admin/repairs/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); loadAdminData(); }
+async function downloadCsv() {
+  const blob = await apiFetch('/api/admin/finance/export.csv');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'worachet-finance-report.csv'; a.click();
+}
+
+initApp();
+</script>
+</body>
+</html>
